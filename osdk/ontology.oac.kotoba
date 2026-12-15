@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-giemon-factory
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.giemonfactoryconstructionsafety.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-giemon-factory")
+  (:iri-base "https://itonami.cloud/ns/giemon-factory-construction-safety#")
+
+  (class :giemon-factory-construction-safety/ConstructionOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:primary-key :giemon-factory-construction-safety/entityId)
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/orderSequence :giemon-factory-construction-safety/phaseLabel :giemon-factory-construction-safety/isApproved :giemon-factory-construction-safety/lastModifiedAt])
+    (:invariant "Safety decisions must be evaluated against the current construction order sequence before any element installation action is permitted.")
+    (:meaning "Native capability-free .kotoba kernel for bounded construction-order safety decisions"))
+
+  (class :giemon-factory-construction-safety/ClashGeometry
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:primary-key :giemon-factory-construction-safety/entityId)
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/clearanceDistance :giemon-factory-construction-safety/severityLevel :giemon-factory-construction-safety/isResolved :giemon-factory-construction-safety/detectedAt])
+    (:invariant "No two physical robots may occupy overlapping bounding volumes within the minimum clearance distance at any point during the construction se")
+    (:meaning "Geometric interference detection between factory elements and robot paths"))
+
+  (class :giemon-factory-construction-safety/PhysicalRobot
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:primary-key :giemon-factory-construction-safety/entityId)
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/robotType :giemon-factory-construction-safety/degreesOfFreedom :giemon-factory-construction-safety/isOperational :giemon-factory-construction-safety/lastCalibratedAt])
+    (:invariant "Each construction order entry must have a unique orderSequence value, and no entry may be approved before all preceding entries in the seque")
+    (:meaning "Validation that construction order entries follow the declared :seq order from construction.order.json"))
+
+  (class :giemon-factory-construction-safety/FactoryElement
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:primary-key :giemon-factory-construction-safety/entityId)
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/elementCategory :giemon-factory-construction-safety/boundingVolume :giemon-factory-construction-safety/isLoadBearing :giemon-factory-construction-safety/installedAt])
+    (:invariant "A scene definition cannot be marked playback-ready unless every factory element referenced in its element inventory has a valid bounding vol")
+    (:meaning "Ensures scene definitions are complete and ready for 4D construction-order playback"))
+
+  (class :giemon-factory-construction-safety/SafetyDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:primary-key :giemon-factory-construction-safety/entityId)
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/decisionOutcome :giemon-factory-construction-safety/riskScore :giemon-factory-construction-safety/isFinalized :giemon-factory-construction-safety/evaluatedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A bounded construction-order safety decision record that evaluates whether a proposed construction sequence is safe to execute."))
+
+  (class :giemon-factory-construction-safety/SceneDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:primary-key :giemon-factory-construction-safety/entityId)
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/sceneId :giemon-factory-construction-safety/elementCount :giemon-factory-construction-safety/isPlaybackReady :giemon-factory-construction-safety/authoredAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A hand-authored scene definition for the Giemon Factory, referencing the source scene geometry and element inventory."))
+
+  (relation :giemon-factory-construction-safety/orderContainsElement
+    (:from :giemon-factory-construction-safety/ConstructionOrder)
+    (:to :giemon-factory-construction-safety/FactoryElement)
+    (:foreign-key :giemon-factory-construction-safety/entityId))
+
+  (relation :giemon-factory-construction-safety/clashInvolvesElements
+    (:from :giemon-factory-construction-safety/ClashGeometry)
+    (:to :giemon-factory-construction-safety/FactoryElement)
+    (:foreign-key :giemon-factory-construction-safety/entityId))
+
+  (relation :giemon-factory-construction-safety/robotOperatesInScene
+    (:from :giemon-factory-construction-safety/PhysicalRobot)
+    (:to :giemon-factory-construction-safety/SceneDefinition)
+    (:foreign-key :giemon-factory-construction-safety/entityId))
+
+  (relation :giemon-factory-construction-safety/decisionEvaluatesOrder
+    (:from :giemon-factory-construction-safety/SafetyDecision)
+    (:to :giemon-factory-construction-safety/ConstructionOrder)
+    (:foreign-key :giemon-factory-construction-safety/entityId))
+
+  (relation :giemon-factory-construction-safety/clashAffectsRobotPath
+    (:from :giemon-factory-construction-safety/ClashGeometry)
+    (:to :giemon-factory-construction-safety/PhysicalRobot)
+    (:foreign-key :giemon-factory-construction-safety/entityId))
+
+  (action :giemon-factory-construction-safety/approve-construction-order
+    (:target :giemon-factory-construction-safety/ConstructionOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a construction order entry as approved for execution, enabling the next phase of the 4D build sequence."))
+
+  (action :giemon-factory-construction-safety/resolve-clash-geometry
+    (:target :giemon-factory-construction-safety/ClashGeometry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a detected clash as resolved after design adjustment or re-routing has been applied."))
+
+  (action :giemon-factory-construction-safety/calibrate-physical-robot
+    (:target :giemon-factory-construction-safety/PhysicalRobot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a calibration event for a physical robot, updating its lastCalibratedAt timestamp and resetting operational status."))
+
+  (action :giemon-factory-construction-safety/finalize-safety-decision
+    (:target :giemon-factory-construction-safety/SafetyDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes a safety decision record, locking in the outcome and preventing further modification."))
+
+  (action :giemon-factory-construction-safety/install-factory-element
+    (:target :giemon-factory-construction-safety/FactoryElement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the installation of a factory element during construction, updating the installedAt timestamp."))
+
+)
