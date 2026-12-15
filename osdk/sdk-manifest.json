@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-giemon-factory-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiGiemonFactory",
+  "ontologySha256": "b75a25a6709acbfa093cee864761345dfaa3b9bdbbc985e4aa297b09e6a62934",
+  "ontologyMetadataSha256": "db17aa94d809e53dc15285819de93272e4951a6baed9fdf207f87be1e7ec470f",
+  "sdkTreeSha256": "0aa7afb7182c2e28b71de196c677a5f843e55ee9a52adb13483f61c92d9f9325",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "d15570621cbf46124238e126eca64ff162a64a4d2e186025e96b073acf21b436"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5917ce9e5050352ec0aa0a69382bafcfa0f296074ebb62c4bdeb001380686d9c"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "85a7224595a9c194f459aec0f48499fa5b37b92601965eb038a8b59da2a4160f"
+    },
+    {
+      "path": "sdk/ontology/actions/approveConstructionOrder.ts",
+      "sha256": "0eb5b0fce80b4ddc8359c41345ce83d5e90218443321666b4e9a1d906d08f50f"
+    },
+    {
+      "path": "sdk/ontology/actions/calibratePhysicalRobot.ts",
+      "sha256": "a32df94d848598e281b67e0c9f45ba8a6910f04d3224e2f5f8aa3c04b877bdbc"
+    },
+    {
+      "path": "sdk/ontology/actions/finalizeSafetyDecision.ts",
+      "sha256": "1874008f8c165be39e3022d60e2674dd4d86bfc601d4c383aded660220efa002"
+    },
+    {
+      "path": "sdk/ontology/actions/installFactoryElement.ts",
+      "sha256": "5d232d568433ac63840791b19f16e062bfb9001238a1597d67f5be273818a415"
+    },
+    {
+      "path": "sdk/ontology/actions/resolveClashGeometry.ts",
+      "sha256": "8159c369c9e0fa7786297da15958be54dc718164a62b0e1c0340c9084c8aec56"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "c761e1449b2bf67b3b055ba0993f47d662152487b5a6ede132bb0215a8413d4c"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "9a2a2148252c74436cb82cff7beca9a30c2616f8e42bee5f0824618ab2a45ca9"
+    },
+    {
+      "path": "sdk/ontology/objects/ClashGeometry.ts",
+      "sha256": "3d1b859552dbbc14645de3095d50d37ad2455896ef50a4498a7046c5ba996947"
+    },
+    {
+      "path": "sdk/ontology/objects/ConstructionOrder.ts",
+      "sha256": "4af8ce7104d6f608dd6c61227d77e11919269dfe8edb10cfbb7bcf566f44dd5c"
+    },
+    {
+      "path": "sdk/ontology/objects/FactoryElement.ts",
+      "sha256": "c41dbda2a3189fa836b49c95776d98902a186250463d03b1744cef74fdb981a1"
+    },
+    {
+      "path": "sdk/ontology/objects/PhysicalRobot.ts",
+      "sha256": "70438ad9a36837e603b3e552f2148f1b77b97fee5e23a026f24a8d50f3cc9a77"
+    },
+    {
+      "path": "sdk/ontology/objects/SafetyDecision.ts",
+      "sha256": "d9276ea8b2ef75b1e90395f2a27997626fc7c6101fc4aa6af0d197b821db4790"
+    },
+    {
+      "path": "sdk/ontology/objects/SceneDefinition.ts",
+      "sha256": "72d3c28aee56d351ff729077cd8ef9b1054db296fcb771397acd3a2e4bfc9d73"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
