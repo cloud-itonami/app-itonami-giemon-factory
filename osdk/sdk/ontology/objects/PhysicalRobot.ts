@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SceneDefinition } from './SceneDefinition.js';
-import type { ClashGeometry } from './ClashGeometry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +17,8 @@ import type {
 
 export namespace PhysicalRobot {
   export type PropertyKeys =
+    | 'calibrationStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'degreesOfFreedom'
     | 'egressPermitted'
@@ -26,16 +27,29 @@ export namespace PhysicalRobot {
     | 'governanceStatus'
     | 'isOperational'
     | 'lastCalibratedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'robotType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly clashRecords: $SingleLinkAccessor<ClashGeometry>;
     readonly sceneDefinitions: SceneDefinition.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CalibrationStatus'
+     */
+    readonly calibrationStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,6 +101,18 @@ export namespace PhysicalRobot {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RobotType'
      */
     readonly robotType: $PropType['string'] | undefined;
@@ -132,7 +158,7 @@ export interface PhysicalRobot extends $ObjectTypeDefinition {
     strictProps: PhysicalRobot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PhysicalRobot';
-    description: 'A physical robot entity on the factory floor, such as an arm6 work-cell or a 4-DOF AGV cart, with kinematic and operational properties.';
+    description: 'A physical robot unit (arm6 work-cell or 4-DOF AGV cart) tracked in the factory digital twin.';
     displayName: 'Physical Robot';
     icon: {
       type: 'blueprint';
@@ -141,19 +167,30 @@ export interface PhysicalRobot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      clashRecords: $ObjectMetadata.Link<ClashGeometry, false>;
       sceneDefinitions: $ObjectMetadata.Link<SceneDefinition, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CalibrationStatus'
+       */
+      calibrationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,6 +239,18 @@ export interface PhysicalRobot extends $ObjectTypeDefinition {
        *   display name: 'LastCalibratedAt'
        */
       lastCalibratedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

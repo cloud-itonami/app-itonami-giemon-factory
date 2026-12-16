@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PhysicalRobot } from './PhysicalRobot.js';
+import type { FactoryElement } from './FactoryElement.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,19 +18,23 @@ import type {
 
 export namespace SceneDefinition {
   export type PropertyKeys =
-    | 'authoredAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'elementCount'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPlaybackReady'
+    | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'playbackMode'
+    | 'repositoryAnchorId'
     | 'sceneId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly factoryElements: FactoryElement.ObjectSet;
     readonly operatingRobots: $SingleLinkAccessor<PhysicalRobot>;
   }
 
@@ -37,9 +42,9 @@ export namespace SceneDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'AuthoredAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authoredAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +84,27 @@ export namespace SceneDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'IsPlaybackReady'
+     *   display name: 'LastUpdated'
      */
-    readonly isPlaybackReady: $PropType['boolean'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PlaybackMode'
+     */
+    readonly playbackMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface SceneDefinition extends $ObjectTypeDefinition {
     strictProps: SceneDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SceneDefinition';
-    description: 'A hand-authored scene definition for the Giemon Factory, referencing the source scene geometry and element inventory.';
+    description: 'A top-level scene definition referencing the giemon-factory-r0 scene and its construction-order playback configuration.';
     displayName: 'Scene Definition';
     icon: {
       type: 'blueprint';
@@ -139,12 +162,13 @@ export interface SceneDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      factoryElements: $ObjectMetadata.Link<FactoryElement, true>;
       operatingRobots: $ObjectMetadata.Link<PhysicalRobot, false>;
     };
     pluralDisplayName: '';
@@ -154,9 +178,9 @@ export interface SceneDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthoredAt'
+       *   display name: 'CanonicalTargetId'
        */
-      authoredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +220,27 @@ export interface SceneDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPlaybackReady'
+       *   display name: 'LastUpdated'
        */
-      isPlaybackReady: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PlaybackMode'
+       */
+      playbackMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

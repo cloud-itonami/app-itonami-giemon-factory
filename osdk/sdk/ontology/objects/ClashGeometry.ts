@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FactoryElement } from './FactoryElement.js';
-import type { PhysicalRobot } from './PhysicalRobot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +17,22 @@ import type {
 
 export namespace ClashGeometry {
   export type PropertyKeys =
-    | 'clearanceDistance'
+    | 'canonicalTargetId'
+    | 'clashSeverity'
     | 'createdAt'
-    | 'detectedAt'
+    | 'detectionTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isResolved'
-    | 'severityLevel'
+    | 'ontologyVerificationState'
+    | 'overlapVolume'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectedRobots: PhysicalRobot.ObjectSet;
     readonly involvedElements: FactoryElement.ObjectSet;
   }
 
@@ -39,9 +40,15 @@ export namespace ClashGeometry {
     /**
      *   property status: active
      *
-     *   display name: 'ClearanceDistance'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly clearanceDistance: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClashSeverity'
+     */
+    readonly clashSeverity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,9 +58,9 @@ export namespace ClashGeometry {
     /**
      *   property status: active
      *
-     *   display name: 'DetectedAt'
+     *   display name: 'DetectionTimestamp'
      */
-    readonly detectedAt: $PropType['timestamp'] | undefined;
+    readonly detectionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +94,21 @@ export namespace ClashGeometry {
     /**
      *   property status: active
      *
-     *   display name: 'SeverityLevel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly severityLevel: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OverlapVolume'
+     */
+    readonly overlapVolume: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface ClashGeometry extends $ObjectTypeDefinition {
     strictProps: ClashGeometry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ClashGeometry';
-    description: 'A geometric representation of potential physical interference between factory elements, used to detect collisions during construction and operation.';
+    description: 'A detected geometric clash between two factory elements, resolved through safety decision workflows.';
     displayName: 'Clash Geometry';
     icon: {
       type: 'blueprint';
@@ -141,13 +160,12 @@ export interface ClashGeometry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectedRobots: $ObjectMetadata.Link<PhysicalRobot, true>;
       involvedElements: $ObjectMetadata.Link<FactoryElement, true>;
     };
     pluralDisplayName: '';
@@ -157,9 +175,15 @@ export interface ClashGeometry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClearanceDistance'
+       *   display name: 'CanonicalTargetId'
        */
-      clearanceDistance: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClashSeverity'
+       */
+      clashSeverity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,9 +193,9 @@ export interface ClashGeometry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DetectedAt'
+       *   display name: 'DetectionTimestamp'
        */
-      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      detectionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +229,21 @@ export interface ClashGeometry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SeverityLevel'
+       *   display name: 'OntologyVerificationState'
        */
-      severityLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OverlapVolume'
+       */
+      overlapVolume: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

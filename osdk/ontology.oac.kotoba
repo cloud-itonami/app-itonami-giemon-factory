@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-giemon-factory")
   (:iri-base "https://itonami.cloud/ns/giemon-factory-construction-safety#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :giemon-factory-construction-safety/ConstructionOrder
     (:extends [:kotoba/Resource])
-    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :giemon-factory-construction-safety/entityId)
-    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/orderSequence :giemon-factory-construction-safety/phaseLabel :giemon-factory-construction-safety/isApproved :giemon-factory-construction-safety/lastModifiedAt])
-    (:invariant "Safety decisions must be evaluated against the current construction order sequence before any element installation action is permitted.")
-    (:meaning "Native capability-free .kotoba kernel for bounded construction-order safety decisions"))
-
-  (class :giemon-factory-construction-safety/ClashGeometry
-    (:extends [:kotoba/Resource])
-    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
-    (:primary-key :giemon-factory-construction-safety/entityId)
-    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/clearanceDistance :giemon-factory-construction-safety/severityLevel :giemon-factory-construction-safety/isResolved :giemon-factory-construction-safety/detectedAt])
-    (:invariant "No two physical robots may occupy overlapping bounding volumes within the minimum clearance distance at any point during the construction se")
-    (:meaning "Geometric interference detection between factory elements and robot paths"))
-
-  (class :giemon-factory-construction-safety/PhysicalRobot
-    (:extends [:kotoba/Resource])
-    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
-    (:primary-key :giemon-factory-construction-safety/entityId)
-    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/robotType :giemon-factory-construction-safety/degreesOfFreedom :giemon-factory-construction-safety/isOperational :giemon-factory-construction-safety/lastCalibratedAt])
-    (:invariant "Each construction order entry must have a unique orderSequence value, and no entry may be approved before all preceding entries in the seque")
-    (:meaning "Validation that construction order entries follow the declared :seq order from construction.order.json"))
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/orderSequence :giemon-factory-construction-safety/isApproved :giemon-factory-construction-safety/statusLabel])
+    (:invariant "A ConstructionOrder may only transition to VALIDATE_AND_EXECUTE when its linked SafetyDecision has decisionOutcome 'approved' and egressPerm")
+    (:meaning "Native capability-free .kotoba kernel enforcing bounded safety-decision admission without engine dependencies."))
 
   (class :giemon-factory-construction-safety/FactoryElement
     (:extends [:kotoba/Resource])
-    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :giemon-factory-construction-safety/entityId)
-    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/elementCategory :giemon-factory-construction-safety/boundingVolume :giemon-factory-construction-safety/isLoadBearing :giemon-factory-construction-safety/installedAt])
-    (:invariant "A scene definition cannot be marked playback-ready unless every factory element referenced in its element inventory has a valid bounding vol")
-    (:meaning "Ensures scene definitions are complete and ready for 4D construction-order playback"))
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/elementName :giemon-factory-construction-safety/elementCategory :giemon-factory-construction-safety/boundingVolumeX :giemon-factory-construction-safety/boundingVolumeY :giemon-factory-construction-safety/boundingVolumeZ :giemon-factory-construction-safety/installTimestamp])
+    (:invariant "No ConstructionOrder with isApproved true may have any linked ClashGeometry with isResolved false.")
+    (:meaning "Conformance matrix validating that every detected ClashGeometry is resolved before its associated ConstructionOrder reaches completion."))
+
+  (class :giemon-factory-construction-safety/ClashGeometry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :giemon-factory-construction-safety/entityId)
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/clashSeverity :giemon-factory-construction-safety/overlapVolume :giemon-factory-construction-safety/isResolved :giemon-factory-construction-safety/detectionTimestamp])
+    (:invariant "A PhysicalRobot with calibrationStatus 'expired' or 'pending' must not be linked to a SceneDefinition with playbackMode 'build-sequence'.")
+    (:meaning "Gate ensuring physical robots are calibrated before participation in construction-order playback."))
+
+  (class :giemon-factory-construction-safety/PhysicalRobot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :giemon-factory-construction-safety/entityId)
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/robotType :giemon-factory-construction-safety/degreesOfFreedom :giemon-factory-construction-safety/calibrationStatus :giemon-factory-construction-safety/lastCalibratedAt :giemon-factory-construction-safety/isOperational])
+    (:invariant "A SafetyDecision with egressPermitted false must block any linked ConstructionOrder from advancing beyond VALIDATE_ONLY.")
+    (:meaning "Enforces the Green-Cross ADR-2608130100 egress posture across safety decisions and construction orders."))
 
   (class :giemon-factory-construction-safety/SafetyDecision
     (:extends [:kotoba/Resource])
-    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :giemon-factory-construction-safety/entityId)
-    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/decisionOutcome :giemon-factory-construction-safety/riskScore :giemon-factory-construction-safety/isFinalized :giemon-factory-construction-safety/evaluatedAt])
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/decisionOutcome :giemon-factory-construction-safety/decisionTimestamp :giemon-factory-construction-safety/decisionDigest])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A bounded construction-order safety decision record that evaluates whether a proposed construction sequence is safe to execute."))
+    (:meaning "A bounded safety decision record governing whether a construction order or clash resolution may proceed."))
 
   (class :giemon-factory-construction-safety/SceneDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:giemon-factory-construction-safety/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :giemon-factory-construction-safety/entityId)
-    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/sceneId :giemon-factory-construction-safety/elementCount :giemon-factory-construction-safety/isPlaybackReady :giemon-factory-construction-safety/authoredAt])
+    (:required [:giemon-factory-construction-safety/entityId :giemon-factory-construction-safety/sceneId :giemon-factory-construction-safety/playbackMode :giemon-factory-construction-safety/elementCount :giemon-factory-construction-safety/lastUpdated])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A hand-authored scene definition for the Giemon Factory, referencing the source scene geometry and element inventory."))
+    (:meaning "A top-level scene definition referencing the giemon-factory-r0 scene and its construction-order playback configuration."))
 
-  (relation :giemon-factory-construction-safety/orderContainsElement
+  (relation :giemon-factory-construction-safety/constructionOrderContainsElement
     (:from :giemon-factory-construction-safety/ConstructionOrder)
     (:to :giemon-factory-construction-safety/FactoryElement)
     (:foreign-key :giemon-factory-construction-safety/entityId))
 
-  (relation :giemon-factory-construction-safety/clashInvolvesElements
+  (relation :giemon-factory-construction-safety/clashGeometryInvolvesElement
     (:from :giemon-factory-construction-safety/ClashGeometry)
     (:to :giemon-factory-construction-safety/FactoryElement)
     (:foreign-key :giemon-factory-construction-safety/entityId))
 
-  (relation :giemon-factory-construction-safety/robotOperatesInScene
-    (:from :giemon-factory-construction-safety/PhysicalRobot)
-    (:to :giemon-factory-construction-safety/SceneDefinition)
-    (:foreign-key :giemon-factory-construction-safety/entityId))
-
-  (relation :giemon-factory-construction-safety/decisionEvaluatesOrder
+  (relation :giemon-factory-construction-safety/safetyDecisionGovernsOrder
     (:from :giemon-factory-construction-safety/SafetyDecision)
     (:to :giemon-factory-construction-safety/ConstructionOrder)
     (:foreign-key :giemon-factory-construction-safety/entityId))
 
-  (relation :giemon-factory-construction-safety/clashAffectsRobotPath
-    (:from :giemon-factory-construction-safety/ClashGeometry)
-    (:to :giemon-factory-construction-safety/PhysicalRobot)
+  (relation :giemon-factory-construction-safety/physicalRobotOperatesInScene
+    (:from :giemon-factory-construction-safety/PhysicalRobot)
+    (:to :giemon-factory-construction-safety/SceneDefinition)
     (:foreign-key :giemon-factory-construction-safety/entityId))
+
+  (relation :giemon-factory-construction-safety/sceneDefinitionContainsElement
+    (:from :giemon-factory-construction-safety/SceneDefinition)
+    (:to :giemon-factory-construction-safety/FactoryElement)
+    (:foreign-key :giemon-factory-construction-safety/entityId))
+
+  (cross-relation :giemon-factory-construction-safety/giemonFactoryConstructionSafetyToRepositoryAnchor
+    (:from :giemon-factory-construction-safety/ConstructionOrder)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :giemon-factory-construction-safety/repositoryAnchorId))
+
+  (cross-relation :giemon-factory-construction-safety/giemonFactoryConstructionSafetyToCanonicalParent
+    (:from :giemon-factory-construction-safety/ConstructionOrder)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :giemon-factory-construction-safety/canonicalTargetId))
 
   (action :giemon-factory-construction-safety/approve-construction-order
     (:target :giemon-factory-construction-safety/ConstructionOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a construction order entry as approved for execution, enabling the next phase of the 4D build sequence."))
-
-  (action :giemon-factory-construction-safety/resolve-clash-geometry
-    (:target :giemon-factory-construction-safety/ClashGeometry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a detected clash as resolved after design adjustment or re-routing has been applied."))
+    (:meaning "Approves a construction order by setting isApproved to true, requiring a linked SafetyDecision with outcome 'approved'."))
 
   (action :giemon-factory-construction-safety/calibrate-physical-robot
     (:target :giemon-factory-construction-safety/PhysicalRobot)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a calibration event for a physical robot, updating its lastCalibratedAt timestamp and resetting operational status."))
+    (:meaning "Records a successful calibration by updating calibrationStatus to 'calibrated' and setting lastCalibratedAt to the current timestamp."))
 
   (action :giemon-factory-construction-safety/finalize-safety-decision
     (:target :giemon-factory-construction-safety/SafetyDecision)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Finalizes a safety decision record, locking in the outcome and preventing further modification."))
+    (:meaning "Finalizes a safety decision by locking the decisionOutcome, computing the decisionDigest, and setting the decisionTimestamp."))
 
   (action :giemon-factory-construction-safety/install-factory-element
     (:target :giemon-factory-construction-safety/FactoryElement)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records the installation of a factory element during construction, updating the installedAt timestamp."))
+    (:meaning "Marks a factory element as installed by setting installTimestamp and linking it to its parent construction order."))
+
+  (action :giemon-factory-construction-safety/resolve-clash-geometry
+    (:target :giemon-factory-construction-safety/ClashGeometry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Resolves a detected clash by setting isResolved to true and recording the resolution timestamp."))
 
 )

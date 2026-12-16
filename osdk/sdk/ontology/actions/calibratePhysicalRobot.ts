@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace calibratePhysicalRobot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    calibrationStatus: {
+      displayName: 'CalibrationStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -50,7 +62,7 @@ export namespace calibratePhysicalRobot {
     isOperational: {
       displayName: 'IsOperational';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
     lastCalibratedAt: {
@@ -58,6 +70,18 @@ export namespace calibratePhysicalRobot {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     robotType: {
       displayName: 'RobotType';
@@ -80,9 +104,13 @@ export namespace calibratePhysicalRobot {
   };
 
   /**
-   * Records a calibration event for a physical robot, updating its lastCalibratedAt timestamp and resetting operational status.
+   * Records a successful calibration by updating calibrationStatus to 'calibrated' and setting lastCalibratedAt to the current timestamp.
    */
   export interface Params {
+    readonly calibrationStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly degreesOfFreedom: ActionParam.PrimitiveType<'integer'>;
@@ -95,9 +123,13 @@ export namespace calibratePhysicalRobot {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOperational: ActionParam.PrimitiveType<'boolean'>;
+    readonly isOperational?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly lastCalibratedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly robotType: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +141,7 @@ export namespace calibratePhysicalRobot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a calibration event for a physical robot, updating its lastCalibratedAt timestamp and resetting operational status.
+     * Records a successful calibration by updating calibrationStatus to 'calibrated' and setting lastCalibratedAt to the current timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: calibratePhysicalRobot.Params,
@@ -124,20 +156,24 @@ export namespace calibratePhysicalRobot {
 }
 
 /**
- * Records a calibration event for a physical robot, updating its lastCalibratedAt timestamp and resetting operational status.
+ * Records a successful calibration by updating calibrationStatus to 'calibrated' and setting lastCalibratedAt to the current timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} calibrationStatus
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} degreesOfFreedom
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isOperational
+ * @param {ActionParam.PrimitiveType<"boolean">} [isOperational]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastCalibratedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} robotType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +181,7 @@ export namespace calibratePhysicalRobot {
 export interface calibratePhysicalRobot extends ActionDefinition<calibratePhysicalRobot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'calibratePhysicalRobot';
-    description: 'Records a calibration event for a physical robot, updating its lastCalibratedAt timestamp and resetting operational status.';
+    description: "Records a successful calibration by updating calibrationStatus to 'calibrated' and setting lastCalibratedAt to the current timestamp.";
     displayName: 'Calibrate Physical Robot';
     modifiedEntities: {
       PhysicalRobot: {

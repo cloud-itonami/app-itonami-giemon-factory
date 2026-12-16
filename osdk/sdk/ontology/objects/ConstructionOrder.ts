@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FactoryElement } from './FactoryElement.js';
 import type { SafetyDecision } from './SafetyDecision.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +20,34 @@ import type {
 
 export namespace ConstructionOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isApproved'
-    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
     | 'orderSequence'
-    | 'phaseLabel'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly factoryElements: FactoryElement.ObjectSet;
-    readonly safetyDecisions: $SingleLinkAccessor<SafetyDecision>;
+    readonly governingDecisions: $SingleLinkAccessor<SafetyDecision>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +87,9 @@ export namespace ConstructionOrder {
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +99,15 @@ export namespace ConstructionOrder {
     /**
      *   property status: active
      *
-     *   display name: 'PhaseLabel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly phaseLabel: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +150,7 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
     strictProps: ConstructionOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ConstructionOrder';
-    description: 'A sequenced construction plan that defines the 4D build order for revealing factory elements in the correct sequence.';
+    description: 'A sequenced construction order defining the build sequence of factory elements, governed by safety-decision admission.';
     displayName: 'Construction Order';
     icon: {
       type: 'blueprint';
@@ -141,19 +159,27 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       factoryElements: $ObjectMetadata.Link<FactoryElement, true>;
-      safetyDecisions: $ObjectMetadata.Link<SafetyDecision, false>;
+      governingDecisions: $ObjectMetadata.Link<SafetyDecision, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,9 +219,9 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +231,15 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PhaseLabel'
+       *   display name: 'RepositoryAnchorId'
        */
-      phaseLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
