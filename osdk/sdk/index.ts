@@ -14,6 +14,8 @@ export {
   ClashGeometry,
   ConstructionOrder,
   FactoryElement,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PhysicalRobot,
   SafetyDecision,
   SceneDefinition,

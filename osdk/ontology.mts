@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-giemon-factory under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,66 +128,22 @@ export const objConstructionOrder = defineObject({
   apiName: "ConstructionOrder",
   displayName: "Construction Order",
   pluralDisplayName: "Construction Orders",
-  description: "A sequenced construction plan that defines the 4D build order for revealing factory elements in the correct sequence.",
+  description: "A sequenced construction order defining the build sequence of factory elements, governed by safety-decision admission.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     orderSequence: int(),
-    phaseLabel: str(),
     isApproved: bool(),
-    lastModifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objClashGeometry = defineObject({
-  apiName: "ClashGeometry",
-  displayName: "Clash Geometry",
-  pluralDisplayName: "Clash Geometrys",
-  description: "A geometric representation of potential physical interference between factory elements, used to detect collisions during construction and operation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    clearanceDistance: dbl(),
-    severityLevel: str(),
-    isResolved: bool(),
-    detectedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPhysicalRobot = defineObject({
-  apiName: "PhysicalRobot",
-  displayName: "Physical Robot",
-  pluralDisplayName: "Physical Robots",
-  description: "A physical robot entity on the factory floor, such as an arm6 work-cell or a 4-DOF AGV cart, with kinematic and operational properties.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    robotType: str(),
-    degreesOfFreedom: int(),
-    isOperational: bool(),
-    lastCalibratedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,20 +153,78 @@ export const objFactoryElement = defineObject({
   apiName: "FactoryElement",
   displayName: "Factory Element",
   pluralDisplayName: "Factory Elements",
-  description: "A physical element within the Giemon Factory scene, including walls, columns, machines, and structural components.",
+  description: "A physical or logical element within the Giemon Factory scene, such as a machine, wall, column, or AGV path.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    elementName: str(),
     elementCategory: str(),
-    boundingVolume: dbl(),
-    isLoadBearing: bool(),
-    installedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    boundingVolumeX: dbl(),
+    boundingVolumeY: dbl(),
+    boundingVolumeZ: dbl(),
+    installTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objClashGeometry = defineObject({
+  apiName: "ClashGeometry",
+  displayName: "Clash Geometry",
+  pluralDisplayName: "Clash Geometrys",
+  description: "A detected geometric clash between two factory elements, resolved through safety decision workflows.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    clashSeverity: str(),
+    overlapVolume: dbl(),
+    isResolved: bool(),
+    detectionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPhysicalRobot = defineObject({
+  apiName: "PhysicalRobot",
+  displayName: "Physical Robot",
+  pluralDisplayName: "Physical Robots",
+  description: "A physical robot unit (arm6 work-cell or 4-DOF AGV cart) tracked in the factory digital twin.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    robotType: str(),
+    degreesOfFreedom: int(),
+    calibrationStatus: str(),
+    lastCalibratedAt: ts(),
+    isOperational: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,20 +234,22 @@ export const objSafetyDecision = defineObject({
   apiName: "SafetyDecision",
   displayName: "Safety Decision",
   pluralDisplayName: "Safety Decisions",
-  description: "A bounded construction-order safety decision record that evaluates whether a proposed construction sequence is safe to execute.",
+  description: "A bounded safety decision record governing whether a construction order or clash resolution may proceed.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     decisionOutcome: str(),
-    riskScore: dbl(),
-    isFinalized: bool(),
-    evaluatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    decisionTimestamp: ts(),
+    decisionDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,27 +259,30 @@ export const objSceneDefinition = defineObject({
   apiName: "SceneDefinition",
   displayName: "Scene Definition",
   pluralDisplayName: "Scene Definitions",
-  description: "A hand-authored scene definition for the Giemon Factory, referencing the source scene geometry and element inventory.",
+  description: "A top-level scene definition referencing the giemon-factory-r0 scene and its construction-order playback configuration.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     sceneId: str(),
+    playbackMode: str(),
     elementCount: int(),
-    isPlaybackReady: bool(),
-    authoredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkOrderContainsElement = defineLink({
-  apiName: "orderContainsElement",
+export const linkConstructionOrderContainsElement = defineLink({
+  apiName: "constructionOrderContainsElement",
   one: {
     object: objConstructionOrder,
     metadata: {
@@ -241,8 +304,8 @@ export const linkOrderContainsElement = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkClashInvolvesElements = defineLink({
-  apiName: "clashInvolvesElements",
+export const linkClashGeometryInvolvesElement = defineLink({
+  apiName: "clashGeometryInvolvesElement",
   one: {
     object: objClashGeometry,
     metadata: {
@@ -255,17 +318,40 @@ export const linkClashInvolvesElements = defineLink({
   toMany: {
     object: objFactoryElement,
     metadata: {
-      apiName: "clashRecords",
-      displayName: "clashRecords",
-      pluralDisplayName: "clashRecords",
+      apiName: "clashGeometries",
+      displayName: "clashGeometries",
+      pluralDisplayName: "clashGeometries",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRobotOperatesInScene = defineLink({
-  apiName: "robotOperatesInScene",
+export const linkSafetyDecisionGovernsOrder = defineLink({
+  apiName: "safetyDecisionGovernsOrder",
+  one: {
+    object: objSafetyDecision,
+    metadata: {
+      apiName: "governedOrders",
+      displayName: "governedOrders",
+      pluralDisplayName: "governedOrders",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objConstructionOrder,
+    metadata: {
+      apiName: "governingDecisions",
+      displayName: "governingDecisions",
+      pluralDisplayName: "governingDecisions",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPhysicalRobotOperatesInScene = defineLink({
+  apiName: "physicalRobotOperatesInScene",
   one: {
     object: objPhysicalRobot,
     metadata: {
@@ -287,82 +373,86 @@ export const linkRobotOperatesInScene = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDecisionEvaluatesOrder = defineLink({
-  apiName: "decisionEvaluatesOrder",
+export const linkSceneDefinitionContainsElement = defineLink({
+  apiName: "sceneDefinitionContainsElement",
   one: {
-    object: objSafetyDecision,
+    object: objSceneDefinition,
     metadata: {
-      apiName: "evaluatedOrders",
-      displayName: "evaluatedOrders",
-      pluralDisplayName: "evaluatedOrders",
+      apiName: "factoryElements",
+      displayName: "factoryElements",
+      pluralDisplayName: "factoryElements",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFactoryElement,
+    metadata: {
+      apiName: "sceneDefinitions",
+      displayName: "sceneDefinitions",
+      pluralDisplayName: "sceneDefinitions",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "giemonFactoryConstructionSafetyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "giemonFactoryConstructionSafetyGovernedRecords",
+      displayName: "giemonFactoryConstructionSafetyGovernedRecords",
+      pluralDisplayName: "giemonFactoryConstructionSafetyGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objConstructionOrder,
     metadata: {
-      apiName: "safetyDecisions",
-      displayName: "safetyDecisions",
-      pluralDisplayName: "safetyDecisions",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkClashAffectsRobotPath = defineLink({
-  apiName: "clashAffectsRobotPath",
+export const linkToCanonicalParent = defineLink({
+  apiName: "giemonFactoryConstructionSafetyToCanonicalParent",
   one: {
-    object: objClashGeometry,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "affectedRobots",
-      displayName: "affectedRobots",
-      pluralDisplayName: "affectedRobots",
+      apiName: "giemonFactoryConstructionSafetyDomainItems",
+      displayName: "giemonFactoryConstructionSafetyDomainItems",
+      pluralDisplayName: "giemonFactoryConstructionSafetyDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPhysicalRobot,
+    object: objConstructionOrder,
     metadata: {
-      apiName: "clashRecords",
-      displayName: "clashRecords",
-      pluralDisplayName: "clashRecords",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionApproveConstructionOrder = defineCreateObjectAction({
   objectType: objConstructionOrder,
   apiName: "approve-construction-order",
   displayName: "Approve Construction Order",
-  description: "Marks a construction order entry as approved for execution, enabling the next phase of the 4D build sequence.",
+  description: "Approves a construction order by setting isApproved to true, requiring a linked SafetyDecision with outcome 'approved'.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     orderSequence: reqInt(),
-    phaseLabel: reqStr(),
     isApproved: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionResolveClashGeometry = defineCreateObjectAction({
-  objectType: objClashGeometry,
-  apiName: "resolve-clash-geometry",
-  displayName: "Resolve Clash Geometry",
-  description: "Marks a detected clash as resolved after design adjustment or re-routing has been applied.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    clearanceDistance: reqDbl(),
-    severityLevel: reqStr(),
-    isResolved: reqBool(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,13 +465,13 @@ export const actionCalibratePhysicalRobot = defineCreateObjectAction({
   objectType: objPhysicalRobot,
   apiName: "calibrate-physical-robot",
   displayName: "Calibrate Physical Robot",
-  description: "Records a calibration event for a physical robot, updating its lastCalibratedAt timestamp and resetting operational status.",
+  description: "Records a successful calibration by updating calibrationStatus to 'calibrated' and setting lastCalibratedAt to the current timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     robotType: reqStr(),
     degreesOfFreedom: reqInt(),
-    isOperational: reqBool(),
+    calibrationStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -394,13 +484,13 @@ export const actionFinalizeSafetyDecision = defineCreateObjectAction({
   objectType: objSafetyDecision,
   apiName: "finalize-safety-decision",
   displayName: "Finalize Safety Decision",
-  description: "Finalizes a safety decision record, locking in the outcome and preventing further modification.",
+  description: "Finalizes a safety decision by locking the decisionOutcome, computing the decisionDigest, and setting the decisionTimestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     decisionOutcome: reqStr(),
-    riskScore: reqDbl(),
-    isFinalized: reqBool(),
+    decisionTimestamp: reqTs(),
+    decisionDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,13 +503,32 @@ export const actionInstallFactoryElement = defineCreateObjectAction({
   objectType: objFactoryElement,
   apiName: "install-factory-element",
   displayName: "Install Factory Element",
-  description: "Records the installation of a factory element during construction, updating the installedAt timestamp.",
+  description: "Marks a factory element as installed by setting installTimestamp and linking it to its parent construction order.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    elementName: reqStr(),
     elementCategory: reqStr(),
-    boundingVolume: reqDbl(),
-    isLoadBearing: reqBool(),
+    boundingVolumeX: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionResolveClashGeometry = defineCreateObjectAction({
+  objectType: objClashGeometry,
+  apiName: "resolve-clash-geometry",
+  displayName: "Resolve Clash Geometry",
+  description: "Resolves a detected clash by setting isResolved to true and recording the resolution timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    clashSeverity: reqStr(),
+    overlapVolume: reqDbl(),
+    isResolved: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

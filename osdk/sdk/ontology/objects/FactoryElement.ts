@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ConstructionOrder } from './ConstructionOrder.js';
 import type { ClashGeometry } from './ClashGeometry.js';
+import type { SceneDefinition } from './SceneDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +19,54 @@ import type {
 
 export namespace FactoryElement {
   export type PropertyKeys =
-    | 'boundingVolume'
+    | 'boundingVolumeX'
+    | 'boundingVolumeY'
+    | 'boundingVolumeZ'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'elementCategory'
+    | 'elementName'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'installedAt'
-    | 'isLoadBearing'
+    | 'installTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly clashRecords: $SingleLinkAccessor<ClashGeometry>;
+    readonly clashGeometries: $SingleLinkAccessor<ClashGeometry>;
     readonly constructionOrders: $SingleLinkAccessor<ConstructionOrder>;
+    readonly sceneDefinitions: $SingleLinkAccessor<SceneDefinition>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BoundingVolume'
+     *   display name: 'BoundingVolumeX'
      */
-    readonly boundingVolume: $PropType['double'] | undefined;
+    readonly boundingVolumeX: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BoundingVolumeY'
+     */
+    readonly boundingVolumeY: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BoundingVolumeZ'
+     */
+    readonly boundingVolumeZ: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,6 +88,12 @@ export namespace FactoryElement {
     /**
      *   property status: active
      *
+     *   display name: 'ElementName'
+     */
+    readonly elementName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -81,15 +112,21 @@ export namespace FactoryElement {
     /**
      *   property status: active
      *
-     *   display name: 'InstalledAt'
+     *   display name: 'InstallTimestamp'
      */
-    readonly installedAt: $PropType['timestamp'] | undefined;
+    readonly installTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsLoadBearing'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isLoadBearing: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +169,7 @@ export interface FactoryElement extends $ObjectTypeDefinition {
     strictProps: FactoryElement.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FactoryElement';
-    description: 'A physical element within the Giemon Factory scene, including walls, columns, machines, and structural components.';
+    description: 'A physical or logical element within the Giemon Factory scene, such as a machine, wall, column, or AGV path.';
     displayName: 'Factory Element';
     icon: {
       type: 'blueprint';
@@ -141,14 +178,15 @@ export interface FactoryElement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      clashRecords: $ObjectMetadata.Link<ClashGeometry, false>;
+      clashGeometries: $ObjectMetadata.Link<ClashGeometry, false>;
       constructionOrders: $ObjectMetadata.Link<ConstructionOrder, false>;
+      sceneDefinitions: $ObjectMetadata.Link<SceneDefinition, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +195,27 @@ export interface FactoryElement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BoundingVolume'
+       *   display name: 'BoundingVolumeX'
        */
-      boundingVolume: $PropertyDef<'double', 'nullable', 'single'>;
+      boundingVolumeX: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BoundingVolumeY'
+       */
+      boundingVolumeY: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BoundingVolumeZ'
+       */
+      boundingVolumeZ: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,6 +237,12 @@ export interface FactoryElement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ElementName'
+       */
+      elementName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -199,15 +261,21 @@ export interface FactoryElement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InstalledAt'
+       *   display name: 'InstallTimestamp'
        */
-      installedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      installTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsLoadBearing'
+       *   display name: 'OntologyVerificationState'
        */
-      isLoadBearing: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

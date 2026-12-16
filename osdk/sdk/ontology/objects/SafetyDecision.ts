@@ -17,23 +17,31 @@ import type {
 
 export namespace SafetyDecision {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'decisionDigest'
     | 'decisionOutcome'
+    | 'decisionTimestamp'
     | 'egressPermitted'
     | 'entityId'
-    | 'evaluatedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFinalized'
-    | 'riskScore'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatedOrders: ConstructionOrder.ObjectSet;
+    readonly governedOrders: ConstructionOrder.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,9 +51,21 @@ export namespace SafetyDecision {
     /**
      *   property status: active
      *
+     *   display name: 'DecisionDigest'
+     */
+    readonly decisionDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'DecisionOutcome'
      */
     readonly decisionOutcome: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecisionTimestamp'
+     */
+    readonly decisionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -61,12 +81,6 @@ export namespace SafetyDecision {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluatedAt'
-     */
-    readonly evaluatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,15 +93,15 @@ export namespace SafetyDecision {
     /**
      *   property status: active
      *
-     *   display name: 'IsFinalized'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isFinalized: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiskScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly riskScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface SafetyDecision extends $ObjectTypeDefinition {
     strictProps: SafetyDecision.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SafetyDecision';
-    description: 'A bounded construction-order safety decision record that evaluates whether a proposed construction sequence is safe to execute.';
+    description: 'A bounded safety decision record governing whether a construction order or clash resolution may proceed.';
     displayName: 'Safety Decision';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface SafetyDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatedOrders: $ObjectMetadata.Link<ConstructionOrder, true>;
+      governedOrders: $ObjectMetadata.Link<ConstructionOrder, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,9 +180,21 @@ export interface SafetyDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DecisionDigest'
+       */
+      decisionDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'DecisionOutcome'
        */
       decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecisionTimestamp'
+       */
+      decisionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,12 +210,6 @@ export interface SafetyDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluatedAt'
-       */
-      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -196,15 +222,15 @@ export interface SafetyDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFinalized'
+       *   display name: 'OntologyVerificationState'
        */
-      isFinalized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

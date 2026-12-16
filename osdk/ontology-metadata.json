@@ -2,7 +2,7 @@
   "actionTypes": {
     "approve-construction-order": {
       "apiName": "approve-construction-order",
-      "description": "Marks a construction order entry as approved for execution, enabling the next phase of the 4D build sequence.",
+      "description": "Approves a construction order by setting isApproved to true, requiring a linked SafetyDecision with outcome 'approved'.",
       "displayName": "Approve Construction Order",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -109,12 +118,12 @@
           "required": true,
           "typeClasses": []
         },
-        "lastModifiedAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastModifiedAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -127,12 +136,21 @@
           "required": true,
           "typeClasses": []
         },
-        "phaseLabel": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PhaseLabel",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -160,7 +178,7 @@
     },
     "calibrate-physical-robot": {
       "apiName": "calibrate-physical-robot",
-      "description": "Records a calibration event for a physical robot, updating its lastCalibratedAt timestamp and resetting operational status.",
+      "description": "Records a successful calibration by updating calibrationStatus to 'calibrated' and setting lastCalibratedAt to the current timestamp.",
       "displayName": "Calibrate Physical Robot",
       "operations": [
         {
@@ -169,6 +187,24 @@
         }
       ],
       "parameters": {
+        "calibrationStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CalibrationStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -273,7 +309,7 @@
           },
           "description": "",
           "displayName": "IsOperational",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "lastCalibratedAt": {
@@ -282,6 +318,24 @@
           },
           "description": "",
           "displayName": "LastCalibratedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -318,7 +372,7 @@
     },
     "finalize-safety-decision": {
       "apiName": "finalize-safety-decision",
-      "description": "Finalizes a safety decision record, locking in the outcome and preventing further modification.",
+      "description": "Finalizes a safety decision by locking the decisionOutcome, computing the decisionDigest, and setting the decisionTimestamp.",
       "displayName": "Finalize Safety Decision",
       "operations": [
         {
@@ -327,6 +381,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -336,12 +399,30 @@
           "required": true,
           "typeClasses": []
         },
+        "decisionDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DecisionDigest",
+          "required": true,
+          "typeClasses": []
+        },
         "decisionOutcome": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "DecisionOutcome",
+          "required": true,
+          "typeClasses": []
+        },
+        "decisionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DecisionTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -361,15 +442,6 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
-          "typeClasses": []
-        },
-        "evaluatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EvaluatedAt",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -434,22 +506,22 @@
             }
           }
         },
-        "isFinalized": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsFinalized",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "riskScore": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RiskScore",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -476,7 +548,7 @@
     },
     "install-factory-element": {
       "apiName": "install-factory-element",
-      "description": "Records the installation of a factory element during construction, updating the installedAt timestamp.",
+      "description": "Marks a factory element as installed by setting installTimestamp and linking it to its parent construction order.",
       "displayName": "Install Factory Element",
       "operations": [
         {
@@ -485,13 +557,40 @@
         }
       ],
       "parameters": {
-        "boundingVolume": {
+        "boundingVolumeX": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "BoundingVolume",
+          "displayName": "BoundingVolumeX",
           "required": true,
+          "typeClasses": []
+        },
+        "boundingVolumeY": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BoundingVolumeY",
+          "required": false,
+          "typeClasses": []
+        },
+        "boundingVolumeZ": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BoundingVolumeZ",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -521,6 +620,15 @@
           "required": true,
           "typeClasses": []
         },
+        "elementName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ElementName",
+          "required": true,
+          "typeClasses": []
+        },
         "entityId": {
           "dataType": {
             "type": "string"
@@ -592,22 +700,31 @@
             }
           }
         },
-        "installedAt": {
+        "installTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "InstalledAt",
+          "displayName": "InstallTimestamp",
           "required": false,
           "typeClasses": []
         },
-        "isLoadBearing": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsLoadBearing",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -634,7 +751,7 @@
     },
     "resolve-clash-geometry": {
       "apiName": "resolve-clash-geometry",
-      "description": "Marks a detected clash as resolved after design adjustment or re-routing has been applied.",
+      "description": "Resolves a detected clash by setting isResolved to true and recording the resolution timestamp.",
       "displayName": "Resolve Clash Geometry",
       "operations": [
         {
@@ -643,12 +760,21 @@
         }
       ],
       "parameters": {
-        "clearanceDistance": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ClearanceDistance",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "clashSeverity": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ClashSeverity",
           "required": true,
           "typeClasses": []
         },
@@ -661,12 +787,12 @@
           "required": true,
           "typeClasses": []
         },
-        "detectedAt": {
+        "detectionTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "DetectedAt",
+          "displayName": "DetectionTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -759,13 +885,31 @@
           "required": true,
           "typeClasses": []
         },
-        "severityLevel": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SeverityLevel",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "overlapVolume": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "OverlapVolume",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -793,117 +937,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-giemon-factory under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ClashGeometry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -915,16 +1051,8 @@
           "apiName": "involvedElements",
           "cardinality": "MANY",
           "displayName": "involvedElements",
-          "linkTypeRid": "ri.ClashGeometry.clash-involves-elements.FactoryElement",
+          "linkTypeRid": "ri.ClashGeometry.clash-geometry-involves-element.FactoryElement",
           "objectTypeApiName": "FactoryElement",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "affectedRobots",
-          "cardinality": "MANY",
-          "displayName": "affectedRobots",
-          "linkTypeRid": "ri.ClashGeometry.clash-affects-robot-path.PhysicalRobot",
-          "objectTypeApiName": "PhysicalRobot",
           "status": "ACTIVE"
         }
       ],
@@ -932,7 +1060,7 @@
         "aliases": [],
         "apiName": "ClashGeometry",
         "datasources": [],
-        "description": "A geometric representation of potential physical interference between factory elements, used to detect collisions during construction and operation.",
+        "description": "A detected geometric clash between two factory elements, resolved through safety decision workflows.",
         "displayName": "Clash Geometry",
         "icon": {
           "color": "#2D72D2",
@@ -942,12 +1070,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "clearanceDistance": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ClearanceDistance",
-            "rid": "ri.ClashGeometry.clearanceDistance",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ClashGeometry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "clashSeverity": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ClashSeverity",
+            "rid": "ri.ClashGeometry.clashSeverity",
             "status": {
               "type": "active"
             },
@@ -966,12 +1106,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "detectedAt": {
+          "detectionTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DetectedAt",
-            "rid": "ri.ClashGeometry.detectedAt",
+            "displayName": "DetectionTimestamp",
+            "rid": "ri.ClashGeometry.detectionTimestamp",
             "status": {
               "type": "active"
             },
@@ -1038,12 +1178,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "severityLevel": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SeverityLevel",
-            "rid": "ri.ClashGeometry.severityLevel",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ClashGeometry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "overlapVolume": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "OverlapVolume",
+            "rid": "ri.ClashGeometry.overlapVolume",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ClashGeometry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1084,7 +1248,7 @@
     "ConstructionOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1096,17 +1260,35 @@
           "apiName": "factoryElements",
           "cardinality": "MANY",
           "displayName": "factoryElements",
-          "linkTypeRid": "ri.ConstructionOrder.order-contains-element.FactoryElement",
+          "linkTypeRid": "ri.ConstructionOrder.construction-order-contains-element.FactoryElement",
           "objectTypeApiName": "FactoryElement",
           "status": "ACTIVE"
         },
         {
-          "apiName": "safetyDecisions",
+          "apiName": "governingDecisions",
           "cardinality": "ONE",
-          "displayName": "safetyDecisions",
+          "displayName": "governingDecisions",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SafetyDecision.decision-evaluates-order.ConstructionOrder",
+          "linkTypeRid": "ri.SafetyDecision.safety-decision-governs-order.ConstructionOrder",
           "objectTypeApiName": "SafetyDecision",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.giemon-factory-construction-safety-to-repository-anchor.ConstructionOrder",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.giemon-factory-construction-safety-to-canonical-parent.ConstructionOrder",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1114,7 +1296,7 @@
         "aliases": [],
         "apiName": "ConstructionOrder",
         "datasources": [],
-        "description": "A sequenced construction plan that defines the 4D build order for revealing factory elements in the correct sequence.",
+        "description": "A sequenced construction order defining the build sequence of factory elements, governed by safety-decision admission.",
         "displayName": "Construction Order",
         "icon": {
           "color": "#2D72D2",
@@ -1124,6 +1306,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ConstructionOrder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1196,12 +1390,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModifiedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastModifiedAt",
-            "rid": "ri.ConstructionOrder.lastModifiedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ConstructionOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1220,12 +1414,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "phaseLabel": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PhaseLabel",
-            "rid": "ri.ConstructionOrder.phaseLabel",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ConstructionOrder.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.ConstructionOrder.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1266,7 +1472,7 @@
     "FactoryElement": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1279,17 +1485,26 @@
           "cardinality": "ONE",
           "displayName": "constructionOrders",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ConstructionOrder.order-contains-element.FactoryElement",
+          "linkTypeRid": "ri.ConstructionOrder.construction-order-contains-element.FactoryElement",
           "objectTypeApiName": "ConstructionOrder",
           "status": "ACTIVE"
         },
         {
-          "apiName": "clashRecords",
+          "apiName": "clashGeometries",
           "cardinality": "ONE",
-          "displayName": "clashRecords",
+          "displayName": "clashGeometries",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ClashGeometry.clash-involves-elements.FactoryElement",
+          "linkTypeRid": "ri.ClashGeometry.clash-geometry-involves-element.FactoryElement",
           "objectTypeApiName": "ClashGeometry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sceneDefinitions",
+          "cardinality": "ONE",
+          "displayName": "sceneDefinitions",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SceneDefinition.scene-definition-contains-element.FactoryElement",
+          "objectTypeApiName": "SceneDefinition",
           "status": "ACTIVE"
         }
       ],
@@ -1297,7 +1512,7 @@
         "aliases": [],
         "apiName": "FactoryElement",
         "datasources": [],
-        "description": "A physical element within the Giemon Factory scene, including walls, columns, machines, and structural components.",
+        "description": "A physical or logical element within the Giemon Factory scene, such as a machine, wall, column, or AGV path.",
         "displayName": "Factory Element",
         "icon": {
           "color": "#2D72D2",
@@ -1307,12 +1522,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "boundingVolume": {
+          "boundingVolumeX": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "BoundingVolume",
-            "rid": "ri.FactoryElement.boundingVolume",
+            "displayName": "BoundingVolumeX",
+            "rid": "ri.FactoryElement.boundingVolumeX",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "boundingVolumeY": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BoundingVolumeY",
+            "rid": "ri.FactoryElement.boundingVolumeY",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "boundingVolumeZ": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BoundingVolumeZ",
+            "rid": "ri.FactoryElement.boundingVolumeZ",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FactoryElement.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1355,6 +1606,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "elementName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ElementName",
+            "rid": "ri.FactoryElement.elementName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "entityId": {
             "dataType": {
               "type": "string"
@@ -1391,24 +1654,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "installedAt": {
+          "installTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "InstalledAt",
-            "rid": "ri.FactoryElement.installedAt",
+            "displayName": "InstallTimestamp",
+            "rid": "ri.FactoryElement.installTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isLoadBearing": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsLoadBearing",
-            "rid": "ri.FactoryElement.isLoadBearing",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FactoryElement.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FactoryElement.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1449,7 +1724,7 @@
     "PhysicalRobot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1461,17 +1736,8 @@
           "apiName": "sceneDefinitions",
           "cardinality": "MANY",
           "displayName": "sceneDefinitions",
-          "linkTypeRid": "ri.PhysicalRobot.robot-operates-in-scene.SceneDefinition",
+          "linkTypeRid": "ri.PhysicalRobot.physical-robot-operates-in-scene.SceneDefinition",
           "objectTypeApiName": "SceneDefinition",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "clashRecords",
-          "cardinality": "ONE",
-          "displayName": "clashRecords",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ClashGeometry.clash-affects-robot-path.PhysicalRobot",
-          "objectTypeApiName": "ClashGeometry",
           "status": "ACTIVE"
         }
       ],
@@ -1479,7 +1745,7 @@
         "aliases": [],
         "apiName": "PhysicalRobot",
         "datasources": [],
-        "description": "A physical robot entity on the factory floor, such as an arm6 work-cell or a 4-DOF AGV cart, with kinematic and operational properties.",
+        "description": "A physical robot unit (arm6 work-cell or 4-DOF AGV cart) tracked in the factory digital twin.",
         "displayName": "Physical Robot",
         "icon": {
           "color": "#2D72D2",
@@ -1489,6 +1755,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "calibrationStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CalibrationStatus",
+            "rid": "ri.PhysicalRobot.calibrationStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PhysicalRobot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1585,6 +1875,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PhysicalRobot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PhysicalRobot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "robotType": {
             "dataType": {
               "type": "string"
@@ -1631,7 +1945,7 @@
     "SafetyDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1640,10 +1954,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "evaluatedOrders",
+          "apiName": "governedOrders",
           "cardinality": "MANY",
-          "displayName": "evaluatedOrders",
-          "linkTypeRid": "ri.SafetyDecision.decision-evaluates-order.ConstructionOrder",
+          "displayName": "governedOrders",
+          "linkTypeRid": "ri.SafetyDecision.safety-decision-governs-order.ConstructionOrder",
           "objectTypeApiName": "ConstructionOrder",
           "status": "ACTIVE"
         }
@@ -1652,7 +1966,7 @@
         "aliases": [],
         "apiName": "SafetyDecision",
         "datasources": [],
-        "description": "A bounded construction-order safety decision record that evaluates whether a proposed construction sequence is safe to execute.",
+        "description": "A bounded safety decision record governing whether a construction order or clash resolution may proceed.",
         "displayName": "Safety Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1662,6 +1976,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SafetyDecision.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1674,12 +2000,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "decisionDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DecisionDigest",
+            "rid": "ri.SafetyDecision.decisionDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "decisionOutcome": {
             "dataType": {
               "type": "string"
             },
             "displayName": "DecisionOutcome",
             "rid": "ri.SafetyDecision.decisionOutcome",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "decisionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DecisionTimestamp",
+            "rid": "ri.SafetyDecision.decisionTimestamp",
             "status": {
               "type": "active"
             },
@@ -1710,18 +2060,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "evaluatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EvaluatedAt",
-            "rid": "ri.SafetyDecision.evaluatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1746,24 +2084,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFinalized": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsFinalized",
-            "rid": "ri.SafetyDecision.isFinalized",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SafetyDecision.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "riskScore": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "RiskScore",
-            "rid": "ri.SafetyDecision.riskScore",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SafetyDecision.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1804,7 +2142,7 @@
     "SceneDefinition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1817,8 +2155,16 @@
           "cardinality": "ONE",
           "displayName": "operatingRobots",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PhysicalRobot.robot-operates-in-scene.SceneDefinition",
+          "linkTypeRid": "ri.PhysicalRobot.physical-robot-operates-in-scene.SceneDefinition",
           "objectTypeApiName": "PhysicalRobot",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "factoryElements",
+          "cardinality": "MANY",
+          "displayName": "factoryElements",
+          "linkTypeRid": "ri.SceneDefinition.scene-definition-contains-element.FactoryElement",
+          "objectTypeApiName": "FactoryElement",
           "status": "ACTIVE"
         }
       ],
@@ -1826,7 +2172,7 @@
         "aliases": [],
         "apiName": "SceneDefinition",
         "datasources": [],
-        "description": "A hand-authored scene definition for the Giemon Factory, referencing the source scene geometry and element inventory.",
+        "description": "A top-level scene definition referencing the giemon-factory-r0 scene and its construction-order playback configuration.",
         "displayName": "Scene Definition",
         "icon": {
           "color": "#2D72D2",
@@ -1836,12 +2182,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authoredAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AuthoredAt",
-            "rid": "ri.SceneDefinition.authoredAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SceneDefinition.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1920,12 +2266,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPlaybackReady": {
+          "lastUpdated": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsPlaybackReady",
-            "rid": "ri.SceneDefinition.isPlaybackReady",
+            "displayName": "LastUpdated",
+            "rid": "ri.SceneDefinition.lastUpdated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SceneDefinition.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "playbackMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PlaybackMode",
+            "rid": "ri.SceneDefinition.playbackMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SceneDefinition.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1974,54 +2356,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "giemonFactoryConstructionSafetyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "giemonFactoryConstructionSafetyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.giemon-factory-construction-safety-to-repository-anchor.ConstructionOrder",
+          "objectTypeApiName": "ConstructionOrder",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "giemonFactoryConstructionSafetyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "giemonFactoryConstructionSafetyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.giemon-factory-construction-safety-to-canonical-parent.ConstructionOrder",
+          "objectTypeApiName": "ConstructionOrder",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiGiemonFactory",
-    "description": "Ontology for construction-order safety decisions, clash geometry, physical robots, and factory floor elements in the Giemon Factory bounded domain.",
+    "description": "Ontology for construction-order safety decisions, clash geometry resolution, and physical robot calibration in the Giemon Factory digital-twin pipeline.",
     "displayName": "Giemon Factory Construction Safety",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-giemon-factory-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

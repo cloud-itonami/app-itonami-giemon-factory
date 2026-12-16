@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.giemonfactoryconstructionsafety" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiGiemonFactory" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Giemon Factory Construction Safety" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for construction-order safety decisions, clash geometry, physical robots, and factory floor elements in the Giemon Factory bounded domain." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for construction-order safety decisions, clash geometry resolution, and physical robot calibration in the Giemon Factory digital-twin pipeline." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "giemonFactoryConstructionSafetyToRepositoryAnchor",
+    "fromObject": "ConstructionOrder",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "giemonFactoryConstructionSafetyToCanonicalParent",
+    "fromObject": "ConstructionOrder",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/giemon-factory-construction-safety-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -18,19 +40,15 @@ export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
   "ConstructionOrder": "entityId",
+  "FactoryElement": "entityId",
   "ClashGeometry": "entityId",
   "PhysicalRobot": "entityId",
-  "FactoryElement": "entityId",
   "SafetyDecision": "entityId",
   "SceneDefinition": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "approve-construction-order": {
     "objectType": "ConstructionOrder",
-    "primaryKey": "entityId"
-  },
-  "resolve-clash-geometry": {
-    "objectType": "ClashGeometry",
     "primaryKey": "entityId"
   },
   "calibrate-physical-robot": {
@@ -43,6 +61,10 @@ export const ACTION_BINDINGS = {
   },
   "install-factory-element": {
     "objectType": "FactoryElement",
+    "primaryKey": "entityId"
+  },
+  "resolve-clash-geometry": {
+    "objectType": "ClashGeometry",
     "primaryKey": "entityId"
   }
 } as const;
