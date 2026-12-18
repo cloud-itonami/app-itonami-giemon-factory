@@ -1,0 +1,82 @@
+(ns kami-app-giemon-factory.osdk.domain-bridge
+  "Domain-direct bridge for osdk/runtime.mts (AWAI-4489, codex:robotics-factory-warehouse-oac W1).
+
+  The OSDK runtime spawns this script on the kbb SCI engine, writes one JSON
+  request to stdin and reads one JSON verdict from stdout. Every decision is the
+  repo's own ported domain predicate: `construction-order/seq-contiguous?`,
+  `reveals-resolve?` and `steps-resolve-robots?` (with `factory/element-ids`),
+  `clashes/valid?`, `robots/by-id` and `factory/element-ids`. Nothing is
+  re-derived here; JSON keys are the EDN keys (`order/steps`, `step/robot`, ...).
+
+  Request:  {\"action\": <OSDK action api name>, \"request\": {...}}
+  Verdict:  {\"domain\" .. \"decision\" \"permit\"|\"deny\" \"violations\" [..] \"facts\" {..}}"
+  (:require [kami-app-giemon-factory.factory :as factory]
+            [kami-app-giemon-factory.construction-order :as order]
+            [kami-app-giemon-factory.robots :as robots]
+            [kami-app-giemon-factory.clashes :as clashes]))
+
+(defn- verdict-of [domain violations facts]
+  {:domain domain
+   :decision (if (seq violations) "deny" "permit")
+   :violations (vec violations)
+   :facts facts})
+
+(defn- order-verdict
+  "The construction order is admitted only when all three of the crate's own
+  order-validity predicates hold (the legacy structural oracle)."
+  [domain {:keys [order factory robots]}]
+  (let [known-ids (factory/element-ids factory)
+        robot-ids (into #{} (map :id) (:robots/robots robots))
+        v (cond-> []
+            (empty? (:order/steps order))
+            (conj {:rule "empty-order" :detail "a construction order needs at least one step"})
+            (not (order/seq-contiguous? order))
+            (conj {:rule "seq-not-contiguous" :detail "step/seq is not exactly 1..N in order"})
+            (not (order/reveals-resolve? order known-ids))
+            (conj {:rule "reveal-unresolved" :detail "a step reveals an id that is not a factory element"})
+            (not (order/steps-resolve-robots? order robot-ids))
+            (conj {:rule "robot-unresolved" :detail "a step names no robot or a robot not in the roster"}))]
+    (verdict-of domain v {:steps (count (:order/steps order))
+                          :programmeDays (order/programme-days order)})))
+
+(defn- clash-verdict [{:keys [clashes]}]
+  (verdict-of "kami-app-giemon-factory.clashes/valid?"
+              (cond-> []
+                (empty? (:clashes/clashes clashes))
+                (conj {:rule "empty-clash-set" :detail "no clash to resolve"})
+                (not (clashes/valid? clashes))
+                (conj {:rule "clash-invalid" :detail "a clash has an unknown kind or a non-finite x/y/z"}))
+              {:hard (count (clashes/hard clashes))
+               :coordination (count (clashes/coordination clashes))}))
+
+(defn- robot-verdict [{:keys [robots robot-id]}]
+  (let [r (robots/by-id robots robot-id)]
+    (verdict-of "kami-app-giemon-factory.robots/by-id"
+                (when-not r [{:rule "unknown-robot" :detail (str (pr-str robot-id) " is not in the roster")}])
+                (when r {:robotId robot-id :kind (:kind r) :process (:process r)}))))
+
+(defn- element-verdict [{:keys [factory element-id]}]
+  (let [known? (contains? (factory/element-ids factory) element-id)]
+    (verdict-of "kami-app-giemon-factory.factory/element-ids"
+                (when-not known? [{:rule "unknown-element" :detail (str (pr-str element-id) " is not a factory element")}])
+                {:elementId element-id :elementXy (factory/element-xy factory element-id)})))
+
+(defn verdict [action raw-request]
+  (let [req (js->clj raw-request :keywordize-keys true)]
+    (case action
+      "approve-construction-order" (order-verdict "kami-app-giemon-factory.construction-order (seq/reveals/robots)" req)
+      "finalize-safety-decision" (order-verdict "kami-app-giemon-factory.construction-order (safety oracle)" req)
+      "resolve-clash-geometry" (clash-verdict req)
+      "calibrate-physical-robot" (robot-verdict req)
+      "install-factory-element" (element-verdict req)
+      {:domain "none" :decision "deny"
+       :violations [{:rule "unrouted-action" :detail (str action " has no domain route")}]})))
+
+(let [fs (js/require "fs")
+      input (js/JSON.parse (.readFileSync fs 0 "utf8"))
+      out (try
+            (verdict (.-action input) (or (.-request input) #js {}))
+            (catch :default e
+              {:domain "error" :decision "deny"
+               :violations [{:rule "domain-exception" :detail (str (.-message e))}]}))]
+  (println (js/JSON.stringify (clj->js out))))
